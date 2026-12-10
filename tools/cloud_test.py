@@ -3,6 +3,11 @@ import sys
 from datetime import date, timedelta
 from app import upstox_client, live
 
+import os
+t = os.getenv("UPSTOX_ANALYTICS_TOKEN", "")
+print("TOKEN CHECK: lambai", len(t), "| = ya naam shamil:", ("=" in t[:30]) or ("UPSTOX" in t),
+      "| quotes:", t[:1] in "\"'" if t else None, "| khali jagah/newline:", t != t.strip() or "\n" in t,
+      "| JWT jaisa (3 hisse):", t.strip().count(".") == 2)
 ok = True
 try:
     q = live.fetch_quotes(["NSE_INDEX|Nifty 50", "NSE_EQ|INE002A01018"])
