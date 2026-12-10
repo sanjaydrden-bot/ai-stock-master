@@ -1,0 +1,4 @@
+# NSE equity trading holidays (har line ek tareekh, YYYY-MM-DD). '#' wali line ignore hoti hai.
+# 2026 (NSE circular ke hisaab se, aage ke)
+2026-12-25
+# 2027: NSE ne abhi official list jaari nahi ki hai. Dec 2026 mein circular aane par yahan jodein.
