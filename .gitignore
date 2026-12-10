@@ -5,3 +5,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+site/
+enc/
+.staticrypt.json
