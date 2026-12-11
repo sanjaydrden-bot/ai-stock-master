@@ -15,12 +15,17 @@ on:
         default: export
 permissions:
   contents: write
+  pages: write
+  id-token: write
 concurrency:
   group: asm-db
   cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     timeout-minutes: 90
     env:
       TZ: Asia/Kolkata
@@ -70,15 +75,11 @@ jobs:
           npx --yes staticrypt@3 site/*.html -d enc -p "$PAGE_PASSWORD" --short --remember 30 \
             --template-title "AI Stock Master" --template-instructions "Password daalo" \
             --template-button "Kholo" --template-placeholder "Password" --template-remember "Is phone par yaad rakho"
-      - name: Dashboard publish karo (stock-dashboard)
-        env:
-          PUSH_TOKEN: ${{ secrets.DASHBOARD_PUSH_TOKEN }}
-        run: |
-          [ -n "$PUSH_TOKEN" ] || { echo "DASHBOARD_PUSH_TOKEN secret nahi hai"; exit 1; }
-          URL="https://x-access-token:${PUSH_TOKEN}@github.com/${{ github.repository_owner }}/stock-dashboard.git"
-          git clone -q --depth 1 "$URL" pub 2>/dev/null || { mkdir -p pub; cd pub; git init -q -b main; git remote add origin "$URL"; cd ..; }
-          cd pub; git checkout -q -B main
-          rm -f *.html; cp ../enc/*.html .; touch .nojekyll
-          git config user.name "asm-bot"; git config user.email "asm-bot@users.noreply.github.com"
-          git add -A; git commit -qm "update $(date '+%d %b %H:%M IST')" || echo "badlav nahi"
-          git push -q origin main
+      - name: Pages ke liye taiyar karo
+        run: touch enc/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: enc
+      - name: Dashboard publish karo (GitHub Pages)
+        id: deploy
+        uses: actions/deploy-pages@v4
